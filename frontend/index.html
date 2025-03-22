@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Globo URL Shortener</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <img src="img/logo-globo.svg" alt="Rede Globo logo" />
+        <p>O encurtador de URLs da Globo</p>
+      </header>
+      <div class="input-group">
+        <input type="url" placeholder="Cole a URL aqui..." required />
+        <button class="shorten-url-btn">Encurtar</button>
+      </div>
+      <div class="shortener-container">
+        <input type="text" readonly />
+        <button disabled>Copiar</button>
+      </div>
+      <p class="message"></p>
+    </div>
+  </body>
+</html>
