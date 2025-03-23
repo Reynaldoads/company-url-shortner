@@ -85,17 +85,17 @@ func (e *Entry) CountEntries() (int64, error) {
 	return count, nil
 }
 
-func (e *Entry) DeleteEntry(id int64) error {
+func (e *Entry) DeleteEntry(shortURLKey string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*10)
 	defer cancel()
 
-	result := e.DB.WithContext(ctx).Where("id = ?", id).Delete(&models.Entry{})
+	result := e.DB.WithContext(ctx).Where("short_url_key = ?", shortURLKey).Delete(&models.Entry{})
 	if result.Error != nil {
 		return result.Error
 	}
 
 	if result.RowsAffected == 0 {
-		return fmt.Errorf("entry with ID %d not found", id)
+		return fmt.Errorf("entry with shortURLKey %s not found", shortURLKey)
 	}
 
 	return nil

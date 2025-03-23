@@ -94,7 +94,7 @@ func TestDeleteEntry(t *testing.T) {
 	_, err := repo.CreateEntry(id, shortKey, longURL)
 	assert.NoError(t, err, "Entry creation should not fail")
 
-	err = repo.DeleteEntry(id)
+	err = repo.DeleteEntry(shortKey)
 	assert.NoError(t, err, "Delete should not return an error")
 
 	_, err = repo.LookupByShortKey(shortKey)
