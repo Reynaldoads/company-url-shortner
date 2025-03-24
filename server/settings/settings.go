@@ -7,11 +7,10 @@ import (
 type Settings struct {
 	CORS struct {
 		AllowedOrigins []string `default:"*" split_words:"true"`
-
 	}
 
 	Router struct {
-		Context string `default:"/api/v1"`
+		Context string `default:"/api"`
 	}
 
 	Server struct {
