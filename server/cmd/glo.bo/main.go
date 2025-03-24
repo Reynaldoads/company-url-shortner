@@ -2,6 +2,12 @@ package main
 
 import (
 	"context"
+	client "github.com/SelecaoGlobocom/reynaldo-silva/server/client"
+	"github.com/SelecaoGlobocom/reynaldo-silva/server/handlers"
+	"github.com/SelecaoGlobocom/reynaldo-silva/server/repository"
+	"github.com/SelecaoGlobocom/reynaldo-silva/server/services"
+	"github.com/SelecaoGlobocom/reynaldo-silva/server/utils"
+	"github.com/bwmarrin/snowflake"
 	"os"
 	"os/signal"
 	"syscall"
@@ -25,8 +31,31 @@ func init() {
 }
 
 func main() {
-	router := http.NewRouter(appConfig.CORS.AllowedOrigins)
-	httpServer := server.NewServer(router, appConfig.Server.Port, appConfig.Server.ReadTimeout, appConfig.Server.WriteTimeout)
+	postgresClient, err := client.NewPostgresClient(appConfig.Postgres.DSN)
+
+	if err != nil {
+		log.Fatal().Err(err).Msg("failed to connect to the Postgres instance")
+	}
+
+	defer func() {
+		if err = client.DisconnectPostgresClient(postgresClient); err != nil {
+			log.Fatal().Err(err).Msg("failed to disconnect to the Postgres instance")
+		}
+	}()
+
+	snowflakeNode, err := snowflake.NewNode(1)
+	if err != nil {
+		log.Fatal().Err(err).Msg("failed to initialize snowflake node")
+	}
+
+	snowFlakeIDGenerator := utils.NewSnowflakeGenerator(snowflakeNode)
+	base62Encryptor := utils.NewBase62Encryptor()
+
+	entryRepository := repository.NewEntry(postgresClient)
+	entryServices := services.NewService(entryRepository, snowFlakeIDGenerator, base62Encryptor)
+	entryHandlers := handlers.NewHandler(entryServices)
+	entryRouter := http.NewRouter(appConfig.Router.Context, appConfig.CORS.AllowedOrigins, entryHandlers)
+	httpServer := server.NewServer(entryRouter, appConfig.Server.Port, appConfig.Server.ReadTimeout, appConfig.Server.WriteTimeout)
 
 	go func() {
 		log.Info().Uint("port", appConfig.Server.Port).Msg("Server is running")
