@@ -1,10 +1,8 @@
-CREATE SCHEMA IF NOT EXISTS shortener;
-
-CREATE TABLE IF NOT EXISTS shortener.entry (
+CREATE TABLE entry (
     id BIGINT PRIMARY KEY,
-    short_url_key VARCHAR(10) UNIQUE NOT NULL, 
+    short_url_key varchar(255),
     long_url TEXT NOT NULL,
-    access INT default null,
+    accesses INT default null,
     last_access TIMESTAMPTZ NULL, 
     created_at TIMESTAMPTZ DEFAULT now() 
 )

@@ -16,8 +16,8 @@ type Entry struct {
 	CreatedAt   time.Time  `gorm:"column:created_at;type:timestamp"`
 }
 
-func (e *Entry) GetTableName() string {
-	return "shortener.entry"
+func (e *Entry) TableName() string {
+	return "entry"
 }
 
 func (e *Entry) Validate() error {
