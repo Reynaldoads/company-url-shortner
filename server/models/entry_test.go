@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/SelecaoGlobocom/reynaldo-silva/server/utils"
+	"github.com/SelecaoGlobocom/reynaldo-silva/utils"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -42,7 +42,7 @@ func TestEntryValidation(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			shortKey := encryptor.EncryptID(tt.id)
-			
+
 			entry, err := (&Entry{}).NewEntry(tt.id, shortKey, tt.longURL, tt.accesses, tt.lastAccess)
 
 			if tt.wantErr {

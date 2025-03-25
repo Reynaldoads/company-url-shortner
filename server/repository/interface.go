@@ -1,6 +1,6 @@
 package repository
 
-import "github.com/SelecaoGlobocom/reynaldo-silva/server/models"
+import "github.com/SelecaoGlobocom/reynaldo-silva/models"
 
 type EntryInterface interface {
 	CreateEntry(int64, string, string) (*models.Entry, error)

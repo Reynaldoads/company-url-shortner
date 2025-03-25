@@ -1,11 +1,12 @@
 package http
 
 import (
-	"github.com/SelecaoGlobocom/reynaldo-silva/server/handlers"
-	"net/http"
-
+	"github.com/SelecaoGlobocom/reynaldo-silva/handlers"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/cors"
+	"github.com/go-chi/httprate"
+	"net/http"
+	"time"
 )
 
 func NewRouter(ctx string, allowedOrigins []string, handlers *handlers.Handler) http.Handler {
@@ -20,11 +21,20 @@ func NewRouter(ctx string, allowedOrigins []string, handlers *handlers.Handler) 
 
 	router.Route(ctx, func(r chi.Router) {
 		r.Route("/entry", func(r chi.Router) {
-			r.Post("/", handlers.CreateEntry)
+
+			r.With(httprate.Limit(
+				60, time.Minute,
+				httprate.WithLimitHandler(handlers.LimitRequestsByIP),
+			)).Post("/", handlers.CreateEntry)
+
+			r.With(httprate.Limit(
+				60, time.Minute,
+				httprate.WithLimitHandler(handlers.LimitRequestsByIP),
+			)).Get("/{key}/redirect", handlers.RedirectURL)
+
 			r.Get("/count", handlers.CountEntries)
 			r.Get("/{key}", handlers.FindOneByShortKey)
 			r.Delete("/{key}", handlers.DeleteEntry)
-			r.Get("/{key}/redirect", handlers.RedirectURL)
 		})
 	})
 

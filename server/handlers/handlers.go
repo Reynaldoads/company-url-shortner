@@ -2,8 +2,8 @@ package handlers
 
 import (
 	"encoding/json"
-	"github.com/SelecaoGlobocom/reynaldo-silva/server/dto"
-	"github.com/SelecaoGlobocom/reynaldo-silva/server/services"
+	"github.com/SelecaoGlobocom/reynaldo-silva/dto"
+	"github.com/SelecaoGlobocom/reynaldo-silva/services"
 	"github.com/go-chi/chi/v5"
 	"github.com/rs/zerolog/log"
 	"net/http"
@@ -26,7 +26,12 @@ func (h *Handler) CreateEntry(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "failed to decode json body", http.StatusUnprocessableEntity)
 		return
 	}
-	defer r.Body.Close()
+
+	defer func() {
+		if err := r.Body.Close(); err != nil {
+			log.Error().Err(err).Msg("failed to close request body")
+		}
+	}()
 
 	if err := request.Validate(); err != nil {
 		http.Error(w, "failed to validate request content", http.StatusBadRequest)
@@ -43,6 +48,7 @@ func (h *Handler) CreateEntry(w http.ResponseWriter, r *http.Request) {
 
 	response := dto.CreatedEntryResponse{
 		ShortURLKey: entry.ShortURLKey,
+		ID:          entry.ID,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -91,7 +97,7 @@ func (h *Handler) RedirectURL(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, entry.LongURL, http.StatusFound)
 }
 
-func (h *Handler) CountEntries(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) CountEntries(w http.ResponseWriter, _ *http.Request) {
 	entriesLength, err := h.Service.CountEntry()
 	if err != nil {
 		log.Error().Err(err).Msg("failed to recover number of entries")
@@ -116,4 +122,14 @@ func (h *Handler) DeleteEntry(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) LimitRequestsByIP(w http.ResponseWriter, r *http.Request) {
+
+	msg := `{
+		"error": "Too many requests",
+		"message": "You've exceeded the rate limit of 60 requests per minute. Try again in 60 seconds."
+	}`
+
+	http.Error(w, msg, http.StatusTooManyRequests)
 }

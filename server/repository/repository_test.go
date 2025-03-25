@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"github.com/SelecaoGlobocom/reynaldo-silva/server/models"
+	"github.com/SelecaoGlobocom/reynaldo-silva/models"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"testing"

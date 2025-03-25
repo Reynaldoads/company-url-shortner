@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 	"fmt"
-	"github.com/SelecaoGlobocom/reynaldo-silva/server/models"
+	"github.com/SelecaoGlobocom/reynaldo-silva/models"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 	"time"

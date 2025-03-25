@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/SelecaoGlobocom/reynaldo-silva/server/models"
-	"github.com/SelecaoGlobocom/reynaldo-silva/server/repository"
-	"github.com/SelecaoGlobocom/reynaldo-silva/server/utils"
+	"github.com/SelecaoGlobocom/reynaldo-silva/models"
+	"github.com/SelecaoGlobocom/reynaldo-silva/repository"
+	"github.com/SelecaoGlobocom/reynaldo-silva/utils"
 	"github.com/stretchr/testify/assert"
 )
 

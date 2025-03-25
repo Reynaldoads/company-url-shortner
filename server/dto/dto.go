@@ -12,16 +12,16 @@ type CreateEntry struct {
 
 type CreatedEntryResponse struct {
 	ID          int64  `json:"id"`
-	ShortURLKey string `json:"shortURLKey"`
+	ShortURLKey string `json:"short_url_key"`
 }
 
 type GetEntry struct {
 	ID          int64      `json:"id"`
-	ShortURLKey string     `json:"shortURLKey"`
-	LongURL     string     `json:"longURL"`
+	ShortURLKey string     `json:"short_url_key"`
+	LongURL     string     `json:"long_url"`
 	Accesses    uint       `json:"accesses"`
-	LastAccess  *time.Time `json:"lastAccess"`
-	CreatedAt   time.Time  `json:"createdAt"`
+	LastAccess  *time.Time `json:"last_access"`
+	CreatedAt   time.Time  `json:"created_at"`
 }
 
 func (req CreateEntry) Validate() error {
