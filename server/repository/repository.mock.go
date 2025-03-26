@@ -33,3 +33,8 @@ func (m *MockRepository) DeleteEntry(shortURLKey string) error {
 	args := m.Called(shortURLKey)
 	return args.Error(0)
 }
+
+func (m *MockRepository) FindMostAccessedURLs() ([]models.Entry, error) {
+	args := m.Called()
+	return args.Get(0).([]models.Entry), args.Error(1)
+}

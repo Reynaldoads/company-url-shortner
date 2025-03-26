@@ -19,6 +19,16 @@ func NewHandler(service *services.Service) *Handler {
 	}
 }
 
+// CreateEntry godoc
+// @Summary      Cria um novo encurtador de URL
+// @Description  Cria uma nova URL encurtada
+// @Tags         entry
+// @Accept       json
+// @Produce      json
+// @Param        entry body dto.CreatedEntryResponse true "Nova URL encurtada"
+// @Success      201  {object}  models.Entry
+// @Failure      400  {object}  string
+// @Router       /api/entry [post]
 func (h *Handler) CreateEntry(w http.ResponseWriter, r *http.Request) {
 	var request dto.CreateEntry
 
@@ -60,6 +70,15 @@ func (h *Handler) CreateEntry(w http.ResponseWriter, r *http.Request) {
 
 }
 
+// FindOneByShortKey godoc
+// @Summary      Busca uma URL encurtada
+// @Description  Retorna uma URL encurtada específica com base no shortURLKey
+// @Tags         entry
+// @Produce      json
+// @Param        key path string true "Chave da URL encurtada"
+// @Success      200  {object}  dto.GetEntry
+// @Failure      500  {object}  string
+// @Router       /api/entry/{key} [get]
 func (h *Handler) FindOneByShortKey(w http.ResponseWriter, r *http.Request) {
 	key := chi.URLParam(r, "key")
 
@@ -86,6 +105,14 @@ func (h *Handler) FindOneByShortKey(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// RedirectURL godoc
+// @Summary      Redireciona uma URL encurtada
+// @Description  Redireciona para a URL original com base no shortURLKey e atualiza os acessos
+// @Tags         entry
+// @Param        key path string true "Chave da URL encurtada"
+// @Success      302  {string}  string "Redirect"
+// @Failure      500  {object}  string
+// @Router       /api/entry/{key}/redirect [get]
 func (h *Handler) RedirectURL(w http.ResponseWriter, r *http.Request) {
 	key := chi.URLParam(r, "key")
 	entry, err := h.Service.LookupByShortKeyAndUpdateAccess(key)
@@ -97,6 +124,14 @@ func (h *Handler) RedirectURL(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, entry.LongURL, http.StatusFound)
 }
 
+// CountEntries godoc
+// @Summary      Conta o total de URLs cadastradas
+// @Description  Retorna o número total de URLs encurtadas existentes
+// @Tags         entry
+// @Produce      json
+// @Success      200  {object}  map[string]int64
+// @Failure      500  {object}  string
+// @Router       /api/entry/count [get]
 func (h *Handler) CountEntries(w http.ResponseWriter, _ *http.Request) {
 	entriesLength, err := h.Service.CountEntry()
 	if err != nil {
@@ -113,6 +148,14 @@ func (h *Handler) CountEntries(w http.ResponseWriter, _ *http.Request) {
 	}
 }
 
+// DeleteEntry godoc
+// @Summary      Deleta uma URL encurtada
+// @Description  Remove uma entrada existente com base no shortURLKey
+// @Tags         entry
+// @Param        key path string true "Chave da URL encurtada"
+// @Success      204  {string}  string "No Content"
+// @Failure      500  {object}  string
+// @Router       /api/entry/{key} [delete]
 func (h *Handler) DeleteEntry(w http.ResponseWriter, r *http.Request) {
 	key := chi.URLParam(r, "key")
 	if err := h.Service.DeleteEntry(key); err != nil {
@@ -133,6 +176,14 @@ func (h *Handler) LimitRequestsByIP(w http.ResponseWriter, r *http.Request) {
 	http.Error(w, msg, http.StatusTooManyRequests)
 }
 
+// MostAccessedURLs godoc
+// @Summary      Get most accessed URLs Pega as URLs mais acessadas
+// @Description  Retorna a lista de URLs com maiores contagens de acesso
+// @Tags         urls
+// @Produce      json
+// @Success      200  {array}   models.Entry
+// @Failure      500  {object}  string
+// @Router       /api/entry/most-accessed [get]
 func (h *Handler) MostAccessedURLs(w http.ResponseWriter, r *http.Request) {
 	entries, err := h.Service.MostAccessedURLs()
 	if err != nil {

@@ -1,0 +1,176 @@
+basePath: /api
+definitions:
+  dto.CreatedEntryResponse:
+    properties:
+      id:
+        type: integer
+      short_url_key:
+        type: string
+    type: object
+  dto.GetEntry:
+    properties:
+      accesses:
+        type: integer
+      created_at:
+        type: string
+      id:
+        type: integer
+      last_access:
+        type: string
+      long_url:
+        type: string
+      short_url_key:
+        type: string
+    type: object
+  models.Entry:
+    properties:
+      accesses:
+        type: integer
+      createdAt:
+        type: string
+      id:
+        type: integer
+      lastAccess:
+        type: string
+      longURL:
+        type: string
+      shortURLKey:
+        type: string
+    type: object
+host: localhost
+info:
+  contact: {}
+  description: Documentação da API de Encurtador de URLs.
+  title: GLO.BO API Encurtador de URLs
+  version: "1.0"
+paths:
+  /api/entry:
+    post:
+      consumes:
+      - application/json
+      description: Cria uma nova URL encurtada
+      parameters:
+      - description: Nova URL encurtada
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreatedEntryResponse'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Entry'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+      summary: Cria um novo encurtador de URL
+      tags:
+      - entry
+  /api/entry/{key}:
+    delete:
+      description: Remove uma entrada existente com base no shortURLKey
+      parameters:
+      - description: Chave da URL encurtada
+        in: path
+        name: key
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Deleta uma URL encurtada
+      tags:
+      - entry
+    get:
+      description: Retorna uma URL encurtada específica com base no shortURLKey
+      parameters:
+      - description: Chave da URL encurtada
+        in: path
+        name: key
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.GetEntry'
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Busca uma URL encurtada
+      tags:
+      - entry
+  /api/entry/{key}/redirect:
+    get:
+      description: Redireciona para a URL original com base no shortURLKey e atualiza
+        os acessos
+      parameters:
+      - description: Chave da URL encurtada
+        in: path
+        name: key
+        required: true
+        type: string
+      responses:
+        "302":
+          description: Redirect
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Redireciona uma URL encurtada
+      tags:
+      - entry
+  /api/entry/count:
+    get:
+      description: Retorna o número total de URLs encurtadas existentes
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: integer
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Conta o total de URLs cadastradas
+      tags:
+      - entry
+  /api/entry/most-accessed:
+    get:
+      description: Retorna a lista de URLs com maiores contagens de acesso
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Entry'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Get most accessed URLs Pega as URLs mais acessadas
+      tags:
+      - urls
+swagger: "2.0"

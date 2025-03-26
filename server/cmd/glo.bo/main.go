@@ -15,6 +15,8 @@ import (
 
 	"github.com/SelecaoGlobocom/reynaldo-silva"
 	"github.com/SelecaoGlobocom/reynaldo-silva/http"
+
+	_ "github.com/SelecaoGlobocom/reynaldo-silva/cmd/glo.bo/docs"
 	"github.com/SelecaoGlobocom/reynaldo-silva/settings"
 	"github.com/kelseyhightower/envconfig"
 	"github.com/rs/zerolog"
@@ -31,6 +33,11 @@ func init() {
 	}
 }
 
+// @title           GLO.BO API Encurtador de URLs
+// @version         1.0
+// @description     Documentação da API de Encurtador de URLs.
+// @host            localhost
+// @BasePath        /api
 func main() {
 	postgresClient, err := client.NewPostgresClient(appConfig.Postgres.DSN)
 

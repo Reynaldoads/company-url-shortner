@@ -5,6 +5,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/cors"
 	"github.com/go-chi/httprate"
+	httpSwagger "github.com/swaggo/http-swagger"
 	"net/http"
 	"time"
 )
@@ -20,6 +21,11 @@ func NewRouter(ctx string, allowedOrigins []string, handlers *handlers.Handler) 
 	}))
 
 	router.Route(ctx, func(r chi.Router) {
+
+		r.Get("/swagger/*", httpSwagger.Handler(
+			httpSwagger.URL("/api/swagger/doc.json"),
+		))
+
 		r.Route("/entry", func(r chi.Router) {
 
 			r.With(httprate.Limit(

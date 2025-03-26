@@ -15,7 +15,7 @@ func TestCreateNewEntry(t *testing.T) {
 	mockIDGen := new(utils.MockIDGenerator)
 	mockEncryptor := new(utils.MockEncryptor)
 
-	service := NewService(mockRepo, mockIDGen, mockEncryptor)
+	service := NewService(mockRepo, mockIDGen, mockEncryptor, nil)
 
 	mockIDGen.On("GenerateID").Return(int64(123456))
 	mockEncryptor.On("EncryptID", int64(123456)).Return("xyz789")
@@ -40,7 +40,7 @@ func TestCreateNewEntry(t *testing.T) {
 
 func TestLookupByShortKey(t *testing.T) {
 	mockRepo := new(repository.MockRepository)
-	service := NewService(mockRepo, nil, nil)
+	service := NewService(mockRepo, nil, nil, nil)
 
 	expectedEntry := &models.Entry{
 		ID:          123456,
@@ -62,7 +62,7 @@ func TestLookupByShortKey(t *testing.T) {
 
 func TestLookupByShortKeyAndUpdateAccess(t *testing.T) {
 	mockRepo := new(repository.MockRepository)
-	service := NewService(mockRepo, nil, nil)
+	service := NewService(mockRepo, nil, nil, nil)
 
 	expectedEntry := &models.Entry{
 		ID:          123456,
@@ -84,7 +84,7 @@ func TestLookupByShortKeyAndUpdateAccess(t *testing.T) {
 
 func TestCountEntry(t *testing.T) {
 	mockRepo := new(repository.MockRepository)
-	service := NewService(mockRepo, nil, nil)
+	service := NewService(mockRepo, nil, nil, nil)
 
 	mockRepo.On("CountEntries").Return(int64(10), nil)
 
@@ -96,7 +96,7 @@ func TestCountEntry(t *testing.T) {
 
 func TestDeleteEntry(t *testing.T) {
 	mockRepo := new(repository.MockRepository)
-	service := NewService(mockRepo, nil, nil)
+	service := NewService(mockRepo, nil, nil, nil)
 
 	mockRepo.On("LookupByShortKey", "xyz789").Return(&models.Entry{}, nil)
 	mockRepo.On("DeleteEntry", "xyz789").Return(nil)
