@@ -100,3 +100,24 @@ func (e *Entry) DeleteEntry(shortURLKey string) error {
 
 	return nil
 }
+
+func (e *Entry) FindMostAccessedURLs() ([]models.Entry, error) {
+	var entries []models.Entry
+	var maxAccesses int64
+
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second*10)
+	defer cancel()
+
+	if err := e.DB.WithContext(ctx).Model(&models.Entry{}).
+		Select("MAX(accesses)").Scan(&maxAccesses).Error; err != nil {
+		return nil, err
+	}
+
+	if err := e.DB.WithContext(ctx).
+		Where("accesses = ?", maxAccesses).
+		Find(&entries).Error; err != nil {
+		return nil, err
+	}
+
+	return entries, nil
+}

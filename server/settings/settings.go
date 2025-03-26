@@ -22,4 +22,8 @@ type Settings struct {
 	Postgres struct {
 		DSN string `default:"postgres://user:password@localhost:5432/dbname?sslmode=disable"`
 	}
+
+	Redis struct {
+		RedisAddr string `default:"redis:6379"`
+	}
 }

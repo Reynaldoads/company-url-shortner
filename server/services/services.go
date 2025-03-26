@@ -1,22 +1,27 @@
 package services
 
 import (
+	"github.com/SelecaoGlobocom/reynaldo-silva/cache"
 	"github.com/SelecaoGlobocom/reynaldo-silva/models"
 	"github.com/SelecaoGlobocom/reynaldo-silva/repository"
 	"github.com/SelecaoGlobocom/reynaldo-silva/utils"
+
+	"time"
 )
 
 type Service struct {
 	repository  repository.EntryInterface
 	IDGenerator utils.IDGenerator
 	encryptor   utils.Encryptor
+	cache       *cache.Cache
 }
 
-func NewService(repository repository.EntryInterface, IDGenerator utils.IDGenerator, encryptor utils.Encryptor) *Service {
+func NewService(repository repository.EntryInterface, IDGenerator utils.IDGenerator, encryptor utils.Encryptor, cache *cache.Cache) *Service {
 	return &Service{
 		repository:  repository,
 		IDGenerator: IDGenerator,
 		encryptor:   encryptor,
+		cache:       cache,
 	}
 }
 
@@ -70,4 +75,22 @@ func (s *Service) LookupByShortKeyAndUpdateAccess(shortURLKey string) (*models.E
 	}
 
 	return entry, nil
+}
+
+func (s *Service) MostAccessedURLs() ([]models.Entry, error) {
+	entries, err := s.cache.GetMostAccessedURLs()
+	if err != nil {
+		return nil, err
+	}
+
+	if entries == nil {
+		entries, err = s.repository.FindMostAccessedURLs()
+		if err != nil {
+			return nil, err
+		}
+
+		_ = s.cache.SetMostAccessedURLs(entries, time.Minute)
+	}
+
+	return entries, nil
 }

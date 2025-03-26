@@ -8,4 +8,5 @@ type EntryInterface interface {
 	LookupByShortKeyAndUpdateAccess(string) (*models.Entry, error)
 	CountEntries() (int64, error)
 	DeleteEntry(string) error
+	FindMostAccessedURLs() ([]models.Entry, error)
 }

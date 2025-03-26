@@ -125,11 +125,22 @@ func (h *Handler) DeleteEntry(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) LimitRequestsByIP(w http.ResponseWriter, r *http.Request) {
-
 	msg := `{
 		"error": "Too many requests",
 		"message": "You've exceeded the rate limit of 60 requests per minute. Try again in 60 seconds."
 	}`
 
 	http.Error(w, msg, http.StatusTooManyRequests)
+}
+
+func (h *Handler) MostAccessedURLs(w http.ResponseWriter, r *http.Request) {
+	entries, err := h.Service.MostAccessedURLs()
+	if err != nil {
+		log.Error().Err(err).Msg("Unable to fetch most accessed URLs")
+		http.Error(w, "Unable to fetch most accessed URLs", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(entries)
 }

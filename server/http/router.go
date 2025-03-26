@@ -32,6 +32,7 @@ func NewRouter(ctx string, allowedOrigins []string, handlers *handlers.Handler) 
 				httprate.WithLimitHandler(handlers.LimitRequestsByIP),
 			)).Get("/{key}/redirect", handlers.RedirectURL)
 
+			r.Get("/most-accessed", handlers.MostAccessedURLs)
 			r.Get("/count", handlers.CountEntries)
 			r.Get("/{key}", handlers.FindOneByShortKey)
 			r.Delete("/{key}", handlers.DeleteEntry)

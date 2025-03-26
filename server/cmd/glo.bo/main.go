@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"github.com/SelecaoGlobocom/reynaldo-silva/cache"
 	client "github.com/SelecaoGlobocom/reynaldo-silva/client"
 	"github.com/SelecaoGlobocom/reynaldo-silva/handlers"
 	"github.com/SelecaoGlobocom/reynaldo-silva/repository"
@@ -51,8 +52,9 @@ func main() {
 	snowFlakeIDGenerator := utils.NewSnowflakeGenerator(snowflakeNode)
 	base62Encryptor := utils.NewBase62Encryptor()
 
+	redisCache := cache.NewCache(appConfig.Redis.RedisAddr)
 	entryRepository := repository.NewEntry(postgresClient)
-	entryServices := services.NewService(entryRepository, snowFlakeIDGenerator, base62Encryptor)
+	entryServices := services.NewService(entryRepository, snowFlakeIDGenerator, base62Encryptor, redisCache)
 	entryHandlers := handlers.NewHandler(entryServices)
 	entryRouter := http.NewRouter(appConfig.Router.Context, appConfig.CORS.AllowedOrigins, entryHandlers)
 	httpServer := server.NewServer(entryRouter, appConfig.Server.Port, appConfig.Server.ReadTimeout, appConfig.Server.WriteTimeout)
