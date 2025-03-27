@@ -20,12 +20,11 @@ func NewRouter(ctx string, allowedOrigins []string, handlers *handlers.Handler) 
 		MaxAge:         300,
 	}))
 
+	router.Get("/swagger/*", httpSwagger.Handler(
+		httpSwagger.URL("/swagger/doc.json"),
+	))
+
 	router.Route(ctx, func(r chi.Router) {
-
-		r.Get("/swagger/*", httpSwagger.Handler(
-			httpSwagger.URL("/api/swagger/doc.json"),
-		))
-
 		r.Route("/entry", func(r chi.Router) {
 
 			r.With(httprate.Limit(
@@ -38,7 +37,6 @@ func NewRouter(ctx string, allowedOrigins []string, handlers *handlers.Handler) 
 				httprate.WithLimitHandler(handlers.LimitRequestsByIP),
 			)).Get("/{key}/redirect", handlers.RedirectURL)
 
-			r.Get("/most-accessed", handlers.MostAccessedURLs)
 			r.Get("/count", handlers.CountEntries)
 			r.Get("/{key}", handlers.FindOneByShortKey)
 			r.Delete("/{key}", handlers.DeleteEntry)

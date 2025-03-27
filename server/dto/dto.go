@@ -15,6 +15,10 @@ type CreatedEntryResponse struct {
 	ShortURLKey string `json:"short_url_key"`
 }
 
+type CountResponse struct {
+	Count int64 `json:"count"`
+}
+
 type GetEntry struct {
 	ID          int64      `json:"id"`
 	ShortURLKey string     `json:"short_url_key"`

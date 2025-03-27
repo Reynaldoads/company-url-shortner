@@ -15,7 +15,7 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/api/entry": {
+        "/entry": {
             "post": {
                 "description": "Cria uma nova URL encurtada",
                 "consumes": [
@@ -43,7 +43,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.Entry"
+                            "$ref": "#/definitions/dto.GetEntry"
                         }
                     },
                     "400": {
@@ -55,7 +55,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/entry/count": {
+        "/entry/count": {
             "get": {
                 "description": "Retorna o número total de URLs encurtadas existentes",
                 "produces": [
@@ -69,10 +69,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "integer"
-                            }
+                            "$ref": "#/definitions/dto.CountResponse"
                         }
                     },
                     "500": {
@@ -84,36 +81,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/entry/most-accessed": {
-            "get": {
-                "description": "Retorna a lista de URLs com maiores contagens de acesso",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "urls"
-                ],
-                "summary": "Get most accessed URLs Pega as URLs mais acessadas",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/models.Entry"
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal Server Error",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/entry/{key}": {
+        "/entry/{key}": {
             "get": {
                 "description": "Retorna uma URL encurtada específica com base no shortURLKey",
                 "produces": [
@@ -148,7 +116,7 @@ const docTemplate = `{
                 }
             },
             "delete": {
-                "description": "Remove uma entrada existente com base no shortURLKey",
+                "description": "Remove uma URL encurtada existente com base no shortURLKey",
                 "tags": [
                     "entry"
                 ],
@@ -178,7 +146,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/entry/{key}/redirect": {
+        "/entry/{key}/redirect": {
             "get": {
                 "description": "Redireciona para a URL original com base no shortURLKey e atualiza os acessos",
                 "tags": [
@@ -212,6 +180,14 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "dto.CountResponse": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                }
+            }
+        },
         "dto.CreatedEntryResponse": {
             "type": "object",
             "properties": {
@@ -242,29 +218,6 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "short_url_key": {
-                    "type": "string"
-                }
-            }
-        },
-        "models.Entry": {
-            "type": "object",
-            "properties": {
-                "accesses": {
-                    "type": "integer"
-                },
-                "createdAt": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "integer"
-                },
-                "lastAccess": {
-                    "type": "string"
-                },
-                "longURL": {
-                    "type": "string"
-                },
-                "shortURLKey": {
                     "type": "string"
                 }
             }

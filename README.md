@@ -1,105 +1,217 @@
-## [NOME CANDIDATO]
-**Globo: coding challenge**
+# URL Shortener API - Glo.bo
 
-====================
-#### Considerações Gerais
-Você deverá usar este repositório como o repo principal do projeto, i.e.,
-todos os seus commits devem estar registrados aqui, pois queremos ver como
-você trabalha.
+Uma API RESTful para encurtar URLs, com cache de performance em Redis, persistência em PostgreSQL e documentação completa via Swagger.
 
-Esse problema tem algumas constraints:
+## Índice
 
-a) Precisamos conseguir rodar seu código em um Mac OS X ou no Ubuntu;
+- [Features](#features)
+- [API Documentation](#api-documentation)
+- [Getting Started](#getting-started)
+- [Testing](#testing)
+- [PostgreSQL Views](#postgresql-views)
+- [Redis Cache](#redis-cache)
+- [Rate Limiting](#rate-limiting)
+- [Settings](#settings)
+- [Makefile Commands](#makefile-commands)
+- [Troubleshooting](#troubleshooting)
 
-b) Devemos ser capazes de executar o seu código em uma VM ou máquina limpa com
-   os seguintes comandos, ou algo similar:
+---
 
-    git clone seu-repositorio
-    cd seu-repositorio
-    ./configure (ou algo similar)
-    make run (ou algo similar)
+## Features
 
-c) Devemos também conseguir rodar o seu código no nosso ambiente local;
+- Encurtamento de URLs com identificadores únicos
+- Redirecionamento de URLs encurtadas
+- Contagem de acessos por link
+- Cache com Redis para otimização de performance
+- Interface frontend acessível via browser
+- Documentação gerada automaticamente com Swagger
 
-Esses comandos devem ser o suficiente para configurar uma nova VM e rodar o
-seu programa. Considere que o meu usuário não é root, porém tem permissão de
-sudo. Podes considerar que temos instalado no meu sistema: Java, Python, Ruby
-Node ou Go. Qualquer outra dependência que eu precisar você tem que prover.
+---
 
-O repositório contém uma [imagem](encurtador-url.png) de exemplo para a implementação da interface
-que você talvez deseje usar.
+## API Documentation
 
-**Registre tudo**: testes que forem executados, idéias que gostaria de
-implementar se tivesse tempo (explique como você as resolveria, se houvesse
-tempo), decisões que forem tomadas e seus porquês, arquiteturas que forem
-testadas, os motivos de terem sido modificadas ou abandonadas, instruções de
-deploy e instalação, etc. Crie um único arquivo COMMENTS.md ou HISTORY.md no
-repositório para isso.
+A API é documentada com Swagger/OpenAPI.
 
-=====================
-#### O Problema
+Após subir a aplicação, acesse a documentação interativa em:
 
-A Globo precisa desenvolver uma aplicação encurtadora de URLs
-para a WEB, com HTML/CSS/Javascript + backend usando a linguagem de programação
-e ferramentas open-source da sua preferência.
+```
+http://localhost/swagger/index.html
+```
 
-O sistema deverá ter uma interface para o cadastro de novas URLs.
-A interface é basicamente um campo de texto para inserir a URL
-e um botão para confirmar. Ao clicar no botão, a interface deverá
-exibir a URL curta que foi gerada. Ao acessar uma URL encurtada,
-o sistema deve contabilizar o acesso e redirecionar para a URL original.
+#### Gere os arquivos Swagger com:
 
-Por se tratar de um sistema bastante sensível para a Globo, foram levantadas
-algumas questões antes da solução ser  aceita e colocada em funcionamento em produção,
-para que todos envolvidos possam entender os riscos, limitações e a facilidade para
-evoluções futuras.
+Se estiver na raiz do projeto, rode:
 
-As perguntas foram registradas no arquivo [QUESTIONS.md](QUESTIONS.md), e as respostas devem ser
-registradas ali também. Quanto maior o detalhamento, melhor.
+```bash
+cd server
+swag init \
+  --generalInfo cmd/glo.bo/main.go \
+  --dir ./,./handlers,./dto \
+  --output cmd/glo.bo/docs \
+  --parseDependency \
+  --parseInternal
+```
+---
 
-============================
-#### Regras de negócio
+## Getting Started
 
-1. Usuários podem encurtar quantas URLs quiserem, mas queremos evitar
-   que sistemas automatizados tenham acesso à geração das URLs.
+### Pré-requisitos
 
-2. As URLs encurtadas pelo seu sistema serão usadas, entre outros lugares,
-   nas matérias dos portais da Globo e em chamadas na TV. Por isto, é
-   muito importante que os links estejam sempre funcionais e que o seu sistema
-   seja capaz de servir um volume de requisições considerável. Leve em conta
-   questões de escalabilidade e testes com relação a este aspecto.
+- Go 1.23 ou superior
+- Docker e Docker Compose
 
-3. É importante que o sistema guarde métricas de uso, como quais URLs mais
-   acessadas a cada hora, total de acessos a URLs e total de URLs geradas.
-   Esperamos que você implemente e documente a forma como essas métricas podem ser acessadas.
+### Configuração Inicial
 
-===============================================
-#### O que será avaliado na sua solução?
+1. Adicione o host personalizado da glo.bo:
 
-1. Seu código será observado por desenvolvedores que avaliarão a
-   implementação do código, simplicidade e clareza da solução, a arquitetura,
-   estilo de código, testes unitários, testes funcionais, nível de automação
-   dos testes, o design da interface e a documentação.
+```bash
+sudo nano /etc/hosts
+```
 
-2. Sua solução será submetida a uma bateria de testes de performance para
-   garantir que atende a demanda de uma chamada na TV e matérias de capa
-   (performance e escalabilidade).
+Inclua:
 
-3. A automação da infra-estrutura também é importante. Imagine que você
-   precisará fazer deploy do seu código em múltiplos servidores, então não é
-   interessante ter que ficar entrando máquina por máquina para fazer o deploy
-   da aplicação.
+```
+127.0.0.1       glo.bo
+```
 
-4. Avaliaremos as respostas dos questionamentos levantados no QUESTIONS.md,
-   levando em conta principalmente escalabilidade, resiliência, performance
-   e custo.
+2. Suba o ambiente:
 
-=============
-#### Dicas
+```bash
+docker-compose up -d --build
+```
 
-- Use ferramentas e bibliotecas open-source, mas documente as decisões e
-  porquês;
+3. Acesse o frontend:
 
-- Automatize o máximo possível;
+```
+http://localhost
+```
 
-- Em caso de dúvidas, pergunte.
+---
+
+## Testing
+
+### Testes Unitários e de Integração
+
+```bash
+make test
+```
+
+---
+
+## PostgreSQL Views
+
+As métricas desta aplicação podem ser acessadas através de PostgresSQL Views, conforme o passo a passo abaixo:
+
+### Acesso ao banco via CLI
+
+```bash
+docker-compose exec postgres psql -U user dbname
+```
+
+### Exemplos de consulta
+
+```sql
+SELECT * FROM total_acessos_por_url;
+```
+
+### Descrição das Views
+
+```sql
+-- Total de acessos por URL
+CREATE OR REPLACE VIEW total_acessos_por_url AS
+SELECT short_url_key, long_url, accesses, last_access
+FROM entry
+ORDER BY accesses DESC;
+
+-- Soma do total de acessos
+CREATE OR REPLACE VIEW total_acessos AS
+SELECT SUM(accesses) AS total_acessos
+FROM entry;
+
+-- Total de URLs criadas
+CREATE OR REPLACE VIEW total_urls_geradas AS
+SELECT COUNT(*) AS total_urls
+FROM entry;
+
+-- URLs mais acessadas na última hora
+CREATE OR REPLACE VIEW urls_mais_acessadas_ultima_hora AS
+SELECT short_url_key, long_url, accesses, last_access
+FROM entry
+WHERE last_access >= NOW() - INTERVAL '1 hour'
+ORDER BY accesses DESC;
+
+-- URLs com maior número de acessos (mesmo se tiverem número igual de acessos)
+CREATE OR REPLACE VIEW urls_mais_acessadas AS
+SELECT short_url_key, long_url, accesses, last_access
+FROM entry
+WHERE accesses = (SELECT MAX(accesses) FROM entry);
+```
+
+---
+
+## Redis Cache
+
+Esta aplicação faz cache automático de URLs encurtadas para um redirecionamento rápido, evitando chamadas repetidas ao banco:
+
+```bash
+GET /api/entry/{short_url_key}/redirect
+```
+
+#### Como funciona:
+Toda vez que uma URL é acessada, o sistema atualiza o contador de acessos no banco. Quando uma URL atingir o limite mínimo de acessos configurado, ela passa a ser armazenada no Redis. 
+A partir desse momento, redirecionamentos futuros são feitos diretamente via Redis e o contador de acessos será incrementado.
+
+## Rate Limiting
+A aplicação utiliza o middleware httprate para limitar o número de requisições por IP e proteger os endpoints mais sensíveis contra abusos e uso excessivo.
+Atualmente, os seguintes endpoints possuem limite de 60 requisições por minuto por IP:
+
+```bash
+POST /entry ##criação de novas URLs encurtadas
+
+GET /entry/{key}/redirect ## redirecionamento para a URL original
+```
+
+Caso o limite seja ultrapassado, a aplicação retorna o status 429 Too Many Requests com uma mensagem personalizada indicando que o usuário excedeu o número de requisições permitidas.
+
+
+## Settings
+Você pode configurar o limite mínimo de acessos necessários para cachear uma URL modificando o CacheThreshold, nas configurações da aplicação (settings.go). 
+também é possivel configurar o tempo em que uma determinada URL permanecerá em cache no Redis (CacheTTL).
+
+```bash
+Redis struct {
+    RedisAddr      string        `default:"redis:6379"`
+    CacheThreshold uint          `default:"10"`
+    CacheTTL       time.Duration `default:"24h"`
+}
+```
+Isso significa que uma URL só será cacheada após ser acessada 10 vezes ou mais.
+
+#### Limpando o cache manualmente
+
+```bash
+docker-compose exec redis redis-cli FLUSHALL
+```
+
+---
+
+## Makefile Commands
+
+| Comando             | Ação                              |
+|---------------------| --------------------------------- |
+| `make run`          | Executa a aplicação via `main.go` |
+| `make test`         | Roda todos os testes              |
+| `make build`        | Realiza o build dos containers    |
+| `make reset`        | Faz rebuild e reinicia containers |
+| `make compose-up`   | Sobe os containers                |
+| `make compose-down` | Derruba os containers com volumes |
+| `make clean`        | Limpa volumes do Docker           |
+
+## Troubleshooting
+
+### Porta 5432 ocupada
+
+```bash
+sudo lsof -i :5432
+sudo kill -9 <PID>
+```

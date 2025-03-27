@@ -26,9 +26,9 @@ func NewHandler(service *services.Service) *Handler {
 // @Accept       json
 // @Produce      json
 // @Param        entry body dto.CreatedEntryResponse true "Nova URL encurtada"
-// @Success      201  {object}  models.Entry
+// @Success      201  {object}  dto.GetEntry
 // @Failure      400  {object}  string
-// @Router       /api/entry [post]
+// @Router       /entry [post]
 func (h *Handler) CreateEntry(w http.ResponseWriter, r *http.Request) {
 	var request dto.CreateEntry
 
@@ -78,7 +78,7 @@ func (h *Handler) CreateEntry(w http.ResponseWriter, r *http.Request) {
 // @Param        key path string true "Chave da URL encurtada"
 // @Success      200  {object}  dto.GetEntry
 // @Failure      500  {object}  string
-// @Router       /api/entry/{key} [get]
+// @Router       /entry/{key} [get]
 func (h *Handler) FindOneByShortKey(w http.ResponseWriter, r *http.Request) {
 	key := chi.URLParam(r, "key")
 
@@ -112,15 +112,24 @@ func (h *Handler) FindOneByShortKey(w http.ResponseWriter, r *http.Request) {
 // @Param        key path string true "Chave da URL encurtada"
 // @Success      302  {string}  string "Redirect"
 // @Failure      500  {object}  string
-// @Router       /api/entry/{key}/redirect [get]
+// @Router       /entry/{key}/redirect [get]
 func (h *Handler) RedirectURL(w http.ResponseWriter, r *http.Request) {
 	key := chi.URLParam(r, "key")
+
+	longURL, err := h.Service.GetRedirectURLFromCache(key)
+	if err == nil && longURL != "" {
+		go h.Service.UpdateAccessByShortKey(key)
+		http.Redirect(w, r, longURL, http.StatusFound)
+		return
+	}
+
 	entry, err := h.Service.LookupByShortKeyAndUpdateAccess(key)
 	if err != nil {
 		http.Error(w, "failed to recover or update entry", http.StatusInternalServerError)
 		return
 	}
 
+	_ = h.Service.CacheRedirectURL(entry)
 	http.Redirect(w, r, entry.LongURL, http.StatusFound)
 }
 
@@ -129,9 +138,9 @@ func (h *Handler) RedirectURL(w http.ResponseWriter, r *http.Request) {
 // @Description  Retorna o número total de URLs encurtadas existentes
 // @Tags         entry
 // @Produce      json
-// @Success      200  {object}  map[string]int64
+// @Success      200  {object}  dto.CountResponse
 // @Failure      500  {object}  string
-// @Router       /api/entry/count [get]
+// @Router       /entry/count [get]
 func (h *Handler) CountEntries(w http.ResponseWriter, _ *http.Request) {
 	entriesLength, err := h.Service.CountEntry()
 	if err != nil {
@@ -142,7 +151,7 @@ func (h *Handler) CountEntries(w http.ResponseWriter, _ *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	if err := json.NewEncoder(w).Encode(map[string]int64{"count": entriesLength}); err != nil {
+	if err := json.NewEncoder(w).Encode(dto.CountResponse{Count: entriesLength}); err != nil {
 		log.Error().Err(err).Msg("could not encode count response")
 		http.Error(w, "could not count entries", http.StatusInternalServerError)
 	}
@@ -150,12 +159,12 @@ func (h *Handler) CountEntries(w http.ResponseWriter, _ *http.Request) {
 
 // DeleteEntry godoc
 // @Summary      Deleta uma URL encurtada
-// @Description  Remove uma entrada existente com base no shortURLKey
+// @Description  Remove uma URL encurtada existente com base no shortURLKey
 // @Tags         entry
 // @Param        key path string true "Chave da URL encurtada"
 // @Success      204  {string}  string "No Content"
 // @Failure      500  {object}  string
-// @Router       /api/entry/{key} [delete]
+// @Router       /entry/{key} [delete]
 func (h *Handler) DeleteEntry(w http.ResponseWriter, r *http.Request) {
 	key := chi.URLParam(r, "key")
 	if err := h.Service.DeleteEntry(key); err != nil {
@@ -167,31 +176,11 @@ func (h *Handler) DeleteEntry(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (h *Handler) LimitRequestsByIP(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) LimitRequestsByIP(w http.ResponseWriter, _ *http.Request) {
 	msg := `{
 		"error": "Too many requests",
 		"message": "You've exceeded the rate limit of 60 requests per minute. Try again in 60 seconds."
 	}`
 
 	http.Error(w, msg, http.StatusTooManyRequests)
-}
-
-// MostAccessedURLs godoc
-// @Summary      Get most accessed URLs Pega as URLs mais acessadas
-// @Description  Retorna a lista de URLs com maiores contagens de acesso
-// @Tags         urls
-// @Produce      json
-// @Success      200  {array}   models.Entry
-// @Failure      500  {object}  string
-// @Router       /api/entry/most-accessed [get]
-func (h *Handler) MostAccessedURLs(w http.ResponseWriter, r *http.Request) {
-	entries, err := h.Service.MostAccessedURLs()
-	if err != nil {
-		log.Error().Err(err).Msg("Unable to fetch most accessed URLs")
-		http.Error(w, "Unable to fetch most accessed URLs", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(entries)
 }

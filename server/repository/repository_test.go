@@ -100,3 +100,19 @@ func TestDeleteEntry(t *testing.T) {
 	_, err = repo.LookupByShortKey(shortKey)
 	assert.Error(t, err, "Entry should no longer exist")
 }
+
+func TestUpdateAccessByShortKey(t *testing.T) {
+	db := setupTestDB(t)
+	repo := NewEntry(db)
+
+	_, err := repo.CreateEntry(5, "3124ub9", "https://uol.com.br")
+	assert.NoError(t, err)
+
+	err = repo.UpdateAccessByShortKey("3124ub9")
+	assert.NoError(t, err)
+
+	entry, err := repo.LookupByShortKey("3124ub9")
+	assert.NoError(t, err)
+	assert.NotNil(t, entry.LastAccess)
+	assert.Equal(t, uint(1), entry.Accesses)
+}

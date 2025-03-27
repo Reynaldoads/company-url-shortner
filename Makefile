@@ -7,7 +7,7 @@ compose-down:
 run:
 	cd server && go run ./cmd/glo.bo/main.go
 
-restart:
+reset:
 	docker-compose down -v && docker-compose up --build
 
 build:

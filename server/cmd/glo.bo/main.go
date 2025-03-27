@@ -61,7 +61,7 @@ func main() {
 
 	redisCache := cache.NewCache(appConfig.Redis.RedisAddr)
 	entryRepository := repository.NewEntry(postgresClient)
-	entryServices := services.NewService(entryRepository, snowFlakeIDGenerator, base62Encryptor, redisCache)
+	entryServices := services.NewService(entryRepository, snowFlakeIDGenerator, base62Encryptor, redisCache, appConfig.Redis.CacheThreshold, appConfig.Redis.CacheTTL)
 	entryHandlers := handlers.NewHandler(entryServices)
 	entryRouter := http.NewRouter(appConfig.Router.Context, appConfig.CORS.AllowedOrigins, entryHandlers)
 	httpServer := server.NewServer(entryRouter, appConfig.Server.Port, appConfig.Server.ReadTimeout, appConfig.Server.WriteTimeout)

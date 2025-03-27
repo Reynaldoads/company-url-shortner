@@ -24,6 +24,8 @@ type Settings struct {
 	}
 
 	Redis struct {
-		RedisAddr string `default:"redis:6379"`
+		RedisAddr      string        `default:"redis:6379"`
+		CacheThreshold uint          `default:"10"`
+		CacheTTL       time.Duration `default:"24h"`
 	}
 }

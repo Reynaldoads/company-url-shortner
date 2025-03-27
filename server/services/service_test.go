@@ -15,33 +15,50 @@ func TestCreateNewEntry(t *testing.T) {
 	mockIDGen := new(utils.MockIDGenerator)
 	mockEncryptor := new(utils.MockEncryptor)
 
-	service := NewService(mockRepo, mockIDGen, mockEncryptor, nil)
+	expectedID := int64(123)
+	expectedShortKey := "123bq82"
+	expectedURL := "https://vinhos.com"
 
-	mockIDGen.On("GenerateID").Return(int64(123456))
-	mockEncryptor.On("EncryptID", int64(123456)).Return("xyz789")
+	mockIDGen.On("GenerateID").Return(expectedID)
+	mockEncryptor.On("EncryptID", expectedID).Return(expectedShortKey)
+	mockRepo.On("CreateEntry", expectedID, expectedShortKey, expectedURL).Return(&models.Entry{
+		ID:          expectedID,
+		ShortURLKey: expectedShortKey,
+		LongURL:     expectedURL,
+	}, nil)
 
-	expectedEntry := &models.Entry{
-		ID:          123456,
-		ShortURLKey: "xyz789",
-		LongURL:     "https://globo.com",
-		Accesses:    0,
-		LastAccess:  nil,
-		CreatedAt:   time.Now(),
-	}
+	service := NewService(
+		mockRepo,
+		mockIDGen,
+		mockEncryptor,
+		nil,
+		10,
+		24*time.Hour,
+	)
 
-	mockRepo.On("CreateEntry", int64(123456), "xyz789", "https://globo.com").Return(expectedEntry, nil)
-
-	entry, err := service.CreateNewEntry("https://globo.com")
+	entry, err := service.CreateNewEntry(expectedURL)
 
 	assert.NoError(t, err)
 	assert.NotNil(t, entry)
-	assert.Equal(t, "xyz789", entry.ShortURLKey)
+	assert.Equal(t, expectedID, entry.ID)
+	assert.Equal(t, expectedShortKey, entry.ShortURLKey)
+	assert.Equal(t, expectedURL, entry.LongURL)
+
+	mockIDGen.AssertExpectations(t)
+	mockEncryptor.AssertExpectations(t)
+	mockRepo.AssertExpectations(t)
 }
 
 func TestLookupByShortKey(t *testing.T) {
 	mockRepo := new(repository.MockRepository)
-	service := NewService(mockRepo, nil, nil, nil)
-
+	service := NewService(
+		mockRepo,
+		nil,
+		nil,
+		nil,
+		10,
+		24*time.Hour,
+	)
 	expectedEntry := &models.Entry{
 		ID:          123456,
 		ShortURLKey: "xyz789",
@@ -62,8 +79,14 @@ func TestLookupByShortKey(t *testing.T) {
 
 func TestLookupByShortKeyAndUpdateAccess(t *testing.T) {
 	mockRepo := new(repository.MockRepository)
-	service := NewService(mockRepo, nil, nil, nil)
-
+	service := NewService(
+		mockRepo,
+		nil,
+		nil,
+		nil,
+		10,
+		24*time.Hour,
+	)
 	expectedEntry := &models.Entry{
 		ID:          123456,
 		ShortURLKey: "xyz789",
@@ -84,8 +107,14 @@ func TestLookupByShortKeyAndUpdateAccess(t *testing.T) {
 
 func TestCountEntry(t *testing.T) {
 	mockRepo := new(repository.MockRepository)
-	service := NewService(mockRepo, nil, nil, nil)
-
+	service := NewService(
+		mockRepo,
+		nil,
+		nil,
+		nil,
+		10,
+		24*time.Hour,
+	)
 	mockRepo.On("CountEntries").Return(int64(10), nil)
 
 	count, err := service.CountEntry()
@@ -96,7 +125,14 @@ func TestCountEntry(t *testing.T) {
 
 func TestDeleteEntry(t *testing.T) {
 	mockRepo := new(repository.MockRepository)
-	service := NewService(mockRepo, nil, nil, nil)
+	service := NewService(
+		mockRepo,
+		nil,
+		nil,
+		nil,
+		10,
+		24*time.Hour,
+	)
 
 	mockRepo.On("LookupByShortKey", "xyz789").Return(&models.Entry{}, nil)
 	mockRepo.On("DeleteEntry", "xyz789").Return(nil)

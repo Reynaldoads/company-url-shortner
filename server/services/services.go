@@ -5,23 +5,29 @@ import (
 	"github.com/SelecaoGlobocom/reynaldo-silva/models"
 	"github.com/SelecaoGlobocom/reynaldo-silva/repository"
 	"github.com/SelecaoGlobocom/reynaldo-silva/utils"
+	"github.com/rs/zerolog/log"
 
 	"time"
 )
 
 type Service struct {
-	repository  repository.EntryInterface
-	IDGenerator utils.IDGenerator
-	encryptor   utils.Encryptor
-	cache       *cache.Cache
+	repository     repository.EntryInterface
+	IDGenerator    utils.IDGenerator
+	encryptor      utils.Encryptor
+	cache          *cache.Cache
+	cacheThreshold uint
+	cacheTTL       time.Duration
 }
 
-func NewService(repository repository.EntryInterface, IDGenerator utils.IDGenerator, encryptor utils.Encryptor, cache *cache.Cache) *Service {
+func NewService(repository repository.EntryInterface, IDGenerator utils.IDGenerator, encryptor utils.Encryptor, cache *cache.Cache, cacheThreshold uint,
+	cacheTTL time.Duration) *Service {
 	return &Service{
-		repository:  repository,
-		IDGenerator: IDGenerator,
-		encryptor:   encryptor,
-		cache:       cache,
+		repository:     repository,
+		IDGenerator:    IDGenerator,
+		encryptor:      encryptor,
+		cache:          cache,
+		cacheThreshold: cacheThreshold,
+		cacheTTL:       cacheTTL,
 	}
 }
 
@@ -77,20 +83,23 @@ func (s *Service) LookupByShortKeyAndUpdateAccess(shortURLKey string) (*models.E
 	return entry, nil
 }
 
-func (s *Service) MostAccessedURLs() ([]models.Entry, error) {
-	entries, err := s.cache.GetMostAccessedURLs()
-	if err != nil {
-		return nil, err
+func (s *Service) GetRedirectURLFromCache(shortKey string) (string, error) {
+	return s.cache.GetRedirectURL(shortKey)
+}
+
+func (s *Service) CacheRedirectURL(entry *models.Entry) error {
+	if entry.Accesses < s.cacheThreshold {
+		return nil
 	}
 
-	if entries == nil {
-		entries, err = s.repository.FindMostAccessedURLs()
-		if err != nil {
-			return nil, err
-		}
+	log.Info().
+		Str("short_key", entry.ShortURLKey).
+		Uint("accesses", entry.Accesses).
+		Msg("Redirect entry added to cache")
 
-		_ = s.cache.SetMostAccessedURLs(entries, time.Minute)
-	}
+	return s.cache.SetRedirectURL(entry.ShortURLKey, entry.LongURL, s.cacheTTL)
+}
 
-	return entries, nil
+func (s *Service) UpdateAccessByShortKey(shortURLKey string) error {
+	return s.repository.UpdateAccessByShortKey(shortURLKey)
 }

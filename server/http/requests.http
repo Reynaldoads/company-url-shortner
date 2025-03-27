@@ -1,0 +1,17 @@
+### Criar um novo encurtamento de URL
+POST http://localhost:8080/api/entry
+Content-Type: application/json
+
+{
+  "long_url": "https://www.youtube.com/"
+}
+
+### Buscar uma URL encurtada
+GET http://localhost:8080/api/entry/eQvXBm48eG2
+Accept: application/json
+
+### Redirecionar para a URL original
+GET http://localhost:8080/api/entry/waoFq2SLiG2/redirect
+
+### Deletar uma URL encurtada
+DELETE http://localhost:8080/api/entry/AiUraULLiG2
