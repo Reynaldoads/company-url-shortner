@@ -1,4 +1,4 @@
-# URL Shortener API - Glo.bo
+# Company URL Shortner
 
 Uma API RESTful para encurtar URLs, com cache de performance em Redis, persistência em PostgreSQL e documentação completa via Swagger.
 
